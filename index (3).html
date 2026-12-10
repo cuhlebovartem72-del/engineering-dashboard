@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инженерный дашборд — зимнее содержание дороги</title>
+<style>
+:root{--bg:#eef2f7;--panel:#fff;--text:#172033;--muted:#64748b;--line:#d8e0ea;--accent:#1769e0;--soft:#e8f1ff;--good:#e9f8ef;--warn:#fff4df;--shadow:0 12px 35px rgba(18,38,63,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif;transition:.2s}
+body.dark{--bg:#101722;--panel:#192333;--text:#edf3fb;--muted:#a8b6c9;--line:#334258;--accent:#75a9ff;--soft:#203653;--good:#183a2a;--warn:#49391e;--shadow:0 12px 35px rgba(0,0,0,.22)}
+header{background:linear-gradient(120deg,#102d52,#1769e0);color:white;padding:25px max(18px,calc((100% - 1180px)/2));display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(22px,3vw,32px);margin:0 0 5px}header p{margin:0;color:#e0ecff}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:14px}button:focus,input:focus,select:focus{outline:3px solid #8bb8ff;outline-offset:2px}
+.header-actions button{background:#fff;color:#17365d}.wrap{max-width:1180px;margin:22px auto;padding:0 16px 36px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{background:var(--panel);color:var(--text);border:1px solid var(--line)}.tab.active{background:var(--accent);color:white;border-color:var(--accent)}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow)}.panel.active{display:block}
+h2{margin:0 0 5px;font-size:24px}h3{margin:22px 0 10px;font-size:17px}.muted{color:var(--muted)}.module-intro{margin:0 0 20px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{background:color-mix(in srgb,var(--panel) 90%,var(--bg));border:1px solid var(--line);padding:13px;border-radius:12px;min-width:0}.field label{display:block;font-weight:700;margin-bottom:7px}.field small{display:block;color:var(--muted);margin-top:5px}.field input{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:16px}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}.metric{background:var(--soft);border:1px solid var(--line);padding:17px;border-radius:13px}.metric .k{color:var(--muted);font-size:13px}.metric .v{font-size:clamp(21px,3vw,28px);font-weight:800;margin-top:5px;overflow-wrap:anywhere}.metric .u{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.primary{background:var(--accent);color:white}.secondary{background:var(--bg);color:var(--text);border:1px solid var(--line)}.transfer{background:#16794a;color:white}
+.formula{padding:13px 15px;border-radius:11px;background:var(--bg);border:1px dashed var(--line);margin-top:15px}.notice{display:none;padding:12px;border-radius:10px;background:var(--warn);margin:12px 0}.notice.show{display:block}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{background:var(--soft)}.report-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.meta{padding:12px;background:var(--bg);border-radius:10px}.meta b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:0 10px 24px}.nav .tab{flex:1 1 44%;padding:10px 8px}.panel{padding:16px}header{padding:20px 16px}}
+@media print{body,body.dark{background:#fff!important;color:#000!important;font-size:10pt}header{background:#fff!important;color:#000!important;padding:0 0 12px;border-bottom:2px solid #000}header p{color:#000!important}.header-actions,.nav,.actions,button,.notice{display:none!important}.wrap{max-width:none;margin:0;padding:0}.panel{display:block!important;background:#fff!important;color:#000!important;border:0!important;box-shadow:none!important;padding:12px 0;break-inside:avoid}.field,.metric,.meta,.formula{background:#fff!important;color:#000!important;box-shadow:none!important;border:1px solid #aaa!important}.field input{border:0!important;padding:0!important;color:#000!important}.muted,.field small,.metric .k,.metric .u{color:#333!important}h2{font-size:17pt}h3{font-size:12pt}table{font-size:9pt;break-inside:avoid}th{background:#eee!important;color:#000!important}footer{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Инженерный дашборд</h1><p>Зимнее содержание автомобильной дороги · ПЗ №19 · группа 1132</p></div>
+ <div class="header-actions"><button type="button" id="themeBtn">◐ Тема</button><button type="button" id="saveBtn">Сохранить проект</button></div>
+</header>
+<main class="wrap">
+ <nav class="nav" aria-label="Навигация по модулям">
+  <button class="tab active" data-tab="m1">Модуль 1 · Смета</button>
+  <button class="tab" data-tab="m2">Модуль 2 · ПГМ</button>
+  <button class="tab" data-tab="m3">Модуль 3 · Топливо</button>
+  <button class="tab" data-tab="report">Сводный отчёт</button>
+ </nav>
+ <section class="panel active" id="m1">
+  <h2>Модуль 1. Смета зимнего содержания</h2><p class="module-intro">Расчёт сметы по формуле из практической работы №18. Площадь покрытия рассчитывается отдельно и автоматически передаётся в модуль расхода ПГМ.</p>
+  <div class="grid">
+   <div class="field"><label for="m1_width">Ширина проезжей части, м</label><input id="m1_width" type="number" min="0" step="0.1" value="8"><small>Допустимо: 0 и более</small></div>
+   <div class="field"><label for="m1_length">Длина участка, м</label><input id="m1_length" type="number" min="0" step="1" value="1000"><small>Для сметы на 1 км оставьте 1000 м</small></div>
+   <div class="field"><label for="m1_snow">Количество снегоочисток, раз</label><input id="m1_snow" type="number" min="0" step="1" value="20"></div>
+   <div class="field"><label for="m1_snowRate">Расценка за одну снегоочистку, руб.</label><input id="m1_snowRate" type="number" min="0" step="1" value="5000"><small>Значение перенесено из практической работы №18</small></div>
+  </div>
+  <div class="notice" id="warn1" role="alert"></div>
+  <div class="results"><div class="metric"><div class="k">Площадь участка</div><div class="v" id="area1">8 000</div><div class="u">м²</div></div><div class="metric"><div class="k">Стоимость зимнего содержания</div><div class="v" id="cost1">61 280,00</div><div class="u">руб.</div></div></div>
+  <div class="formula"><b>Формула:</b> S = L × B; C = N × R, где S — площадь участка для передачи в модуль ПГМ, N — количество снегоочисток, R — расценка за одну снегоочистку (по ПЗ №18).</div>
+  <div class="actions"><button class="primary" id="calc1">Рассчитать</button><button class="secondary" id="reset1">Сбросить модуль</button><button class="transfer" id="to2">Передать площадь в Модуль 2 →</button></div>
+ </section>
+ <section class="panel" id="m2">
+  <h2>Модуль 2. Расход противогололёдных материалов (ПГМ)</h2><p class="module-intro">Площадь поступает из сметы. Удельный расход задаётся в граммах на квадратный метр; дополнительно рассчитываются машино-часы для передачи в модуль топлива.</p>
+  <div class="grid">
+   <div class="field"><label for="m2_area">Площадь обработки, м²</label><input id="m2_area" type="number" min="0" step="1" value="8000"></div>
+   <div class="field"><label for="m2_q">Удельный расход ПГМ, г/м²</label><input id="m2_q" type="number" min="0" step="1" value="150"></div>
+   <div class="field"><label for="m2_productivity">Производительность машины, м²/ч</label><input id="m2_productivity" type="number" min="0.01" step="100" value="20000"></div>
+  </div>
+  <div class="notice" id="warn2" role="alert"></div>
+  <div class="results"><div class="metric"><div class="k">Потребность в ПГМ</div><div class="v" id="pgm2">1 200</div><div class="u">кг</div></div><div class="metric"><div class="k">Трудоёмкость обработки</div><div class="v" id="hours2">0,40</div><div class="u">маш.-ч</div></div></div>
+  <div class="formula"><b>Формулы:</b> M = S × q / 1000; T = S / Pм, где M — масса ПГМ в кг, q — удельный расход в г/м², Pм — производительность в м²/ч. Машино-часы — расчётная оценка по заданной производительности.</div>
+  <div class="actions"><button class="primary" id="calc2">Рассчитать</button><button class="secondary" id="reset2">Сбросить модуль</button><button class="transfer" id="to3">Передать машино-часы в Модуль 3 →</button></div>
+ </section>
+ <section class="panel" id="m3">
+  <h2>Модуль 3. Расход топлива</h2><p class="module-intro">Машино-часы автоматически поступают из модуля ПГМ. Расход оценивается по мощности двигателя и удельному расходу топлива.</p>
+  <div class="grid">
+   <div class="field"><label for="m3_hours">Работа машины, маш.-ч</label><input id="m3_hours" type="number" min="0" step="0.01" value="0.4"></div>
+   <div class="field"><label for="m3_power">Мощность двигателя, л.с.</label><input id="m3_power" type="number" min="0" step="1" value="150"></div>
+   <div class="field"><label for="m3_q">Удельный расход топлива, г/(л.с.·ч)</label><input id="m3_q" type="number" min="0" step="1" value="220"></div>
+   <div class="field"><label for="m3_density">Плотность топлива, кг/л</label><input id="m3_density" type="number" min="0.01" step="0.01" value="0.84"></div>
+   <div class="field"><label for="m3_price">Цена топлива, руб./л</label><input id="m3_price" type="number" min="0" step="0.01" value="70"></div>
+  </div>
+  <div class="notice" id="warn3" role="alert"></div>
+  <div class="results"><div class="metric"><div class="k">Расход топлива</div><div class="v" id="fuel3">15,71</div><div class="u">л</div></div><div class="metric"><div class="k">Стоимость топлива</div><div class="v" id="fuelCost3">1 099,50</div><div class="u">руб.</div></div></div>
+  <div class="formula"><b>Формулы:</b> m = T × P × q (г); mкг = m / 1000; V = mкг / ρ (л); Cт = V × Цена. Здесь q задан в г/(л.с.·ч), P — мощность в л.с., ρ — плотность топлива в кг/л.</div>
+  <div class="actions"><button class="primary" id="calc3">Рассчитать</button><button class="secondary" id="reset3">Сбросить модуль</button></div>
+ </section>
+ <section class="panel" id="report">
+  <h2>Сводный отчёт проекта</h2><p class="module-intro">Отчёт собирает текущие значения всех трёх модулей. Перед печатью можно обновить расчёты; печатная версия оптимизирована для сохранения в PDF.</p>
+  <div class="report-meta"><div class="meta"><b>Студент</b>Чухлебов Артём</div><div class="meta"><b>Группа</b>1132</div><div class="meta"><b>Практическая работа</b>№19 · вариант 30 (цепочка)</div><div class="meta"><b>Тема</b>Смета зимнего содержания</div></div>
+  <div class="actions"><button class="primary" id="refreshReport">Сформировать / обновить отчёт</button><button class="secondary" id="saveReport">Сохранить проект</button><button class="secondary" id="csvBtn">Экспорт сводки в CSV (+1)</button><button class="primary" id="printBtn">Печать / Экспорт в PDF</button></div>
+  <div id="reportContent"></div>
+  <h3>Инженерные примечания</h3><ul><li>Площадь из модуля 1 передаётся в модуль 2 кнопкой «Передать площадь».</li><li>Машино-часы из модуля 2 передаются в модуль 3 кнопкой «Передать машино-часы».</li><li>Количество снегоочисток и расценка 5 000 руб. взяты из предыдущей практической работы №18; длина 1 000 м и остальные параметры модулей 2–3 используются как контрольный демонстрационный набор, поскольку отдельные численные нормативы для цепочки в задании не заданы.</li><li>Формулы расхода и стоимости необходимо проверять по исходным нормативам перед применением в реальной смете.</li></ul>
+ </section>
+ <footer>Практическое занятие №19 · Чухлебов Артём · группа 1132</footer>
+</main>
+<script>
+const ids=['m1_width','m1_length','m1_snow','m1_snowRate','m2_area','m2_q','m2_productivity','m3_hours','m3_power','m3_q','m3_density','m3_price'];
+const defaults={'m1_width':8,'m1_length':1000,'m1_snow':20,'m1_snowRate':5000,'m2_area':8000,'m2_q':150,'m2_productivity':20000,'m3_hours':0.4,'m3_power':150,'m3_q':220,'m3_density':0.84,'m3_price':70};
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value);
+const fmt=(x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+function showWarn(id,msg){$(id).textContent=msg;$(id).classList.toggle('show',!!msg)}
+function valid(group,positiveIds=[]){for(const id of group){const el=$(id),v=Number(el.value);if(el.value.trim()===''||!Number.isFinite(v)||v<0||(positiveIds.includes(id)&&v<=0)){el.focus();return false}}return true}
+function calc1(){if(!valid(['m1_width','m1_length','m1_snow','m1_snowRate'])){showWarn('warn1','Проверьте поля: нужны конечные неотрицательные числа.');return false}if(!Number.isInteger(num('m1_snow'))){showWarn('warn1','Количество снегоочисток должно быть целым числом.');return false}showWarn('warn1','');const area=num('m1_width')*num('m1_length'),cost=num('m1_snow')*num('m1_snowRate');$('area1').textContent=fmt(area,2);$('cost1').textContent=fmt(cost,2);return {area,cost}}
+function calc2(){if(!valid(['m2_area','m2_q','m2_productivity'],['m2_productivity'])){showWarn('warn2','Площадь и расход должны быть неотрицательными, производительность — больше нуля.');return false}showWarn('warn2','');const mass=num('m2_area')*num('m2_q')/1000,hours=num('m2_area')/num('m2_productivity');$('pgm2').textContent=fmt(mass,2);$('hours2').textContent=fmt(hours,2);return {mass,hours}}
+function calc3(){if(!valid(['m3_hours','m3_power','m3_q','m3_density','m3_price'],['m3_density'])){showWarn('warn3','Поля должны содержать неотрицательные числа, плотность — больше нуля.');return false}showWarn('warn3','');const grams=num('m3_hours')*num('m3_power')*num('m3_q'),litres=grams/1000/num('m3_density'),cost=litres*num('m3_price');$('fuel3').textContent=fmt(litres,2);$('fuelCost3').textContent=fmt(cost,2);return {grams,litres,cost}}
+function calcAll(){const a=calc1(),b=calc2(),c=calc3();return a&&b&&c}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));if(id==='report')buildReport()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+// Отправка результатов расчётов в Google Таблицу (ПЗ №24)
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzspzUH6RLg2L4AIyVZDOX--pfd3GTScvaSyYGKp9w6ooCWOVy9fONquWJ5k63oCNTv/exec';
+function sendToSheet(objectName, result, inputData) {
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ objectName, result, inputData })
+  }).then(() => console.log('Запрос отправлен в Google Таблицу'))
+    .catch(err => console.error('Ошибка отправки:', err));
+}
+function calculateAndSend1() {
+  const r = calc1();
+  if (r) sendToSheet('Модуль 1 — Смета зимнего содержания', fmt(r.cost) + ' руб.',
+    'Ширина=' + num('m1_width') + ' м; длина=' + num('m1_length') + ' м; снегоочистки=' + num('m1_snow') + '; площадь=' + fmt(r.area) + ' м²');
+}
+function calculateAndSend2() {
+  const r = calc2();
+  if (r) sendToSheet('Модуль 2 — Расход ПГМ', fmt(r.mass) + ' кг; ' + fmt(r.hours) + ' маш.-ч',
+    'Площадь=' + num('m2_area') + ' м²; удельный расход=' + num('m2_q') + ' г/м²; производительность=' + num('m2_productivity') + ' м²/ч');
+}
+function calculateAndSend3() {
+  const r = calc3();
+  if (r) sendToSheet('Модуль 3 — Расход топлива', fmt(r.litres) + ' л; стоимость=' + fmt(r.cost) + ' руб.',
+    'Машино-часы=' + num('m3_hours') + '; мощность=' + num('m3_power') + ' л.с.; удельный расход=' + num('m3_q') + ' г/(л.с.·ч); плотность=' + num('m3_density') + ' кг/л; цена=' + num('m3_price') + ' руб./л');
+}
+$('calc1').onclick=calculateAndSend1;$('calc2').onclick=calculateAndSend2;$('calc3').onclick=calculateAndSend3;
+function resetModule(prefix){for(const id of ids.filter(x=>x.startsWith(prefix)))$(id).value=defaults[id];calcAll();buildReport()}
+$('reset1').onclick=()=>resetModule('m1_');$('reset2').onclick=()=>resetModule('m2_');$('reset3').onclick=()=>resetModule('m3_');
+$('to2').onclick=()=>{const a=calc1();if(a){$('m2_area').value=a.area;calc2();showTab('m2')}};
+$('to3').onclick=()=>{const b=calc2();if(b){$('m3_hours').value=b.hours;calc3();showTab('m3')}};
+ids.forEach(id=>$(id).addEventListener('input',()=>{calcAll();buildReport()}));
+function buildReport(){const a=calc1(),b=calc2(),c=calc3();if(!a||!b||!c)return;const rows=[
+['Модуль 1','Ширина',fmt(num('m1_width'))+' м'],['Модуль 1','Длина',fmt(num('m1_length'))+' м'],['Модуль 1','Площадь участка',fmt(a.area)+' м²'],['Модуль 1','Количество снегоочисток',num('m1_snow')+' раз'],['Модуль 1','Сметная стоимость',fmt(a.cost)+' руб.'],
+['Модуль 2','Удельный расход ПГМ',fmt(num('m2_q'))+' г/м²'],['Модуль 2','Потребность в ПГМ',fmt(b.mass)+' кг'],['Модуль 2','Машино-часы',fmt(b.hours)+' маш.-ч'],
+['Модуль 3','Мощность / удельный расход',fmt(num('m3_power'),0)+' л.с. / '+fmt(num('m3_q'),0)+' г/(л.с.·ч)'],['Модуль 3','Расход топлива',fmt(c.litres)+' л'],['Модуль 3','Стоимость топлива',fmt(c.cost)+' руб.']];
+$('reportContent').innerHTML='<h3>Итоговая таблица</h3><table><thead><tr><th>Модуль</th><th>Показатель</th><th>Значение</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td>').join('')+'</tr>').join('')+'</tbody></table><p><b>Общие прямые затраты по введённым данным:</b> '+fmt(a.cost+c.cost)+' руб. (смета зимнего содержания + расчётная стоимость топлива; не включает стоимость ПГМ, если она отдельно не задана).</p><p class="muted">Сформировано: '+new Date().toLocaleString('ru-RU')+'</p>'}
+function saveProject(){const state={theme:document.body.classList.contains('dark'),values:Object.fromEntries(ids.map(id=>[id,$(id).value]))};try{localStorage.setItem('winterDashboard1132',JSON.stringify(state));alert('Состояние проекта сохранено в этом браузере.')}catch(e){alert('Не удалось сохранить состояние: хранилище браузера недоступно.')}}
+$('saveBtn').onclick=saveProject;$('saveReport').onclick=saveProject;$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');};
+$('refreshReport').onclick=()=>{if(calcAll())buildReport()};
+$('printBtn').onclick=()=>{if(calcAll()){buildReport();window.print()}};
+$('csvBtn').onclick=()=>{if(!calcAll())return;buildReport();const rows=[['Модуль','Показатель','Значение'],['Модуль 1','Площадь участка, м²',$('area1').textContent],['Модуль 1','Сметная стоимость, руб.',$('cost1').textContent],['Модуль 2','ПГМ, кг',$('pgm2').textContent],['Модуль 2','Машино-часы',$('hours2').textContent],['Модуль 3','Топливо, л',$('fuel3').textContent],['Модуль 3','Стоимость топлива, руб.',$('fuelCost3').textContent]];const csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='Сводный_отчёт_ПЗ19_1132.csv';link.click();URL.revokeObjectURL(url)};
+try{const saved=JSON.parse(localStorage.getItem('winterDashboard1132')||'null');if(saved&&saved.values){ids.forEach(id=>{if(saved.values[id]!==undefined)$(id).value=saved.values[id]});if(saved.theme)document.body.classList.add('dark')}}catch(e){}
+calcAll();buildReport();
+</script>
+</body>
+</html>
